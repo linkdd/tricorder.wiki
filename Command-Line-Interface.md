@@ -19,6 +19,7 @@ The following subcommands are available:
 | --- | --- | --- |
 | `do` | `tricorder [opts] do -- echo "hello {host.id}"` | Execute command on multiple remote hosts. |
 | `info` | `tricorder [opts] info` | Print information about selected hosts. |
+| `***` | `tricorder [opts] foo` | Call external subcommand. |
 
 The `do` command is a template with the current host as context. Consider the following inventory:
 
@@ -65,4 +66,21 @@ $ tricorder -i /path/to/inventory.toml do -- echo "{host.id} says {host.vars.msg
     }
   }
 ]
+```
+
+External subcommands are called with the following environment variables:
+
+| Variable | Description |
+| --- | --- |
+| `TRICORDER_INVENTORY` | Value of the `-i, --inventory` flag | 
+| `TRICORDER_HOST_ID` | Value of the `-H, --host_id` flag |
+| `TRICORDER_HOST_TAGS` | Value of the `-t, --host_tags` flag |
+
+Internally, calling `tricorder [global-options...] SUBCOMMAND [options...]` would be similar to:
+
+```
+$ export TRICORDER_INVENTORY="..."
+$ export TRICORDER_HOST_ID="..."
+$ export TRICORDER_HOST_TAGS="..."
+$ tricorder-SUBCOMMAND [options...]
 ```
